@@ -1,0 +1,20 @@
+{
+  "passed": 12,
+  "checks": [
+    "SD present without Z62APP.BIN auto-boots embedded ROM UI/model",
+    "relocated auto-boot module bootstrap installs cleanly at loader RAM address",
+    "B:\\Z62SAFE.TXT bypasses embedded module (SAFE_BYPASS=12, zero allocs)",
+    "no SD card inserted: worker auto-boots embedded ROM after grace wait",
+    "legacy 128-byte Z62APP.BIN stub still boots embedded ROM",
+    "full SD Z62APP.BIN override preserved",
+    "unrelated valid SD Z62M executes itself",
+    "corrupt SD Z62APP.BIN CRC fails closed (BAD_CRC=8)",
+    "wrong target SD Z62APP.BIN fails closed (BAD_HEADER=7)",
+    "ROM payload CRC corruption rejected (BAD_CRC=8)",
+    "ROM relocation bounds rejected (BAD_RELOC=9)",
+    "ROM-copy allocation failure leaves no entry (ALLOC_FAILED=4)"
+  ],
+  "module_sha256": "52f2c7385bc20330ab43f6808e4cbf757dea86a46040f4dd5885a7fc57549d2e",
+  "firmware_sha256": "88e64fe34c971530419f30bbdb90a0b41b05a16e17253afc82442c381b7301d4",
+  "scope": "compiled auto-boot loader through pre-entry + relocated bootstrap"
+}
