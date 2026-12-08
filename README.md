@@ -1,24 +1,52 @@
-# 𝓗𝓾𝓰𝓲𝓷𝓷 𝓝𝓸𝓬𝓽𝓾𝓻𝓷𝓾𝓼 — Nikon Z 6II C 1.70 Autoboot Full Firmware
+# 𝓗𝓾𝓰𝓲𝓷𝓷 𝓝𝓸𝓬𝓽𝓾𝓻𝓷𝓾𝓼 — Nikon Z 6II C 1.70 免卡自启整合固件
 
-Integrated auto-boot firmware package for **Nikon Z 6II C 1.70** (Z6_2_0170.bin), featuring embedded Z62M ROM auto-boot into DRAM with **EdgeNet 32_focus_144x96+SMLAD+60Hz** (17 layers, 144x96x3, 35,120 bytes).
+**𝓗𝓾𝓰𝓲𝓷𝓷 𝓝𝓸𝓬𝓽𝓾𝓻𝓷𝓾𝓼** 是面向 **Nikon Z 6II（固件版本 C 1.70）** 的一体化免卡自启整合固件（`Z6_2_0170.bin`）。该固件将 `Z62M` 扩展模块与 **EdgeNet `v32_focus_144x96+SMLAD+60Hz`** 端侧主体识别模型直接集成于固件 ROM 空洞中，开机自动校验并重定位加载至 DRAM 执行，**无需在 SD 卡放置额外引导文件即可开箱即用**。
 
-## Key Highlights
+---
 
-- **Direct ROM Auto-Boot**: Boots the embedded Z62M module directly from ROM into DRAM after CRC & relocation validation — no SD card file required.
-- **Safe Bypass**: Place B:\Z62SAFE.TXT on the SD card to bypass the embedded module cleanly (SAFE_BYPASS=12, zero allocations).
-- **SD Override**: Place a full B:\Z62APP.BIN on the SD card to override the embedded module.
-- **Regression Verified**: 12/12 loader regression checks passed (see loader_regression.json).
-- **Container Integrity**: All 5 module CRCs + package CRC + header SHA-1 signature validated; slave & controller modules unchanged.
+## 核心特性
 
-## Contents
+- **ROM 直启免卡运行（Autoboot）**：开机由宿主加载器自动完成内置 `Z62M` 模块的 CRC-32 与重定位校验并加载至 DRAM 运行，即使未插卡或卡内无 `Z62APP.BIN` 也可正常自启。
+- **内置 EdgeNet v32 60Hz 识别模型**：
+  - 版本：`v32_focus_144x96+SMLAD+60Hz`
+  - 结构：17 层 INT8 量化网络，输入分辨率 `144×96×3`，模型体积仅 `35,120` 字节（已启用 ARM `SMLAD` SIMD 加速）。
+- **完整保留既有功能与安全机制**：
+  - **一键安全旁路**：在 SD 卡根目录放置 `B:\Z62SAFE.TXT` 即可跳过内置模块（`SAFE_BYPASS=12`，零内存分配，恢复原厂运行）。
+  - **SD 卡热覆盖**：在 SD 卡根目录放置完整的 `B:\Z62APP.BIN` 时优先加载卡上版本，便于后续测试或替换。
+  - **Fail-Closed 校验**：任何 CRC 损坏、目标版本不匹配或重定位越界均安全拒绝执行。
+- **严格完整性与回归验证**：
+  - 容器 5 个子模块 CRC + 整包 CRC + 头部 SHA-1 签名全部通过校验，Slave 与 Controller 固件未改动。
+  - 启动加载器 **12/12 项自动化回归测试全部通过**（详见 [`loader_regression.json`](loader_regression.json)）。
 
-| File | Description |
+---
+
+## 下载与安装
+
+1. **下载固件包**：前往 [Releases (v1.0)](https://github.com/xtd1145/Huginn-Nocturnus/releases/tag/v1.0) 下载 `Huginn-Nocturnus.zip`（`48,122,428` 字节），解压得到 `Z6_2_0170.bin`（`49,105,920` 字节）。
+2. **核对 SHA-256 校验值**：
+   ```text
+   88E64FE34C971530419F30BBDB90A0B41B05A16E17253AFC82442C381B7301D4  Z6_2_0170.bin
+   ```
+3. **刷入相机**：
+   - 确保相机电池电量 **≥ 50%**（建议满电），将 `Z6_2_0170.bin` 拷贝到已格式化的存储卡根目录。
+   - 进入相机 `设定菜单 -> 固件版本 -> 升级`，按提示完成升级后关机重启即可自动生效。
+4. **安全回退**：
+   - **临时禁用扩展**：在 SD 卡根目录新建空文件 `Z62SAFE.TXT` 后冷启动即可跳过内置模块；
+   - **彻底恢复原厂**：刷回尼康官方原厂 `Z6_2_0170.bin` 固件即可。
+
+---
+
+## 文件清单
+
+| 文件 | 说明 |
 |---|---|
-| Z6_2_0170.bin | Nikon Z 6II C 1.70 autoboot firmware (49,105,920 bytes) |
-| CHECKSUMS.txt | SHA-256 checksum (88E64FE34C971530419F30BBDB90A0B41B05A16E17253AFC82442C381B7301D4) |
-| integration.manifest.json | Full build, symbol, model & container verification manifest |
-| loader_regression.json | 12/12 auto-boot & fail-closed regression report |
+| `Z6_2_0170.bin`（位于 Release 压缩包内） | Nikon Z 6II C 1.70 免卡自启整合固件（`49,105,920` 字节） |
+| [`CHECKSUMS.txt`](CHECKSUMS.txt) | 固件 SHA-256 校验文件 |
+| [`integration.manifest.json`](integration.manifest.json) | 完整构建清单、模型哈希、内存地址符号表与容器签名校验信息 |
+| [`loader_regression.json`](loader_regression.json) | 自启加载器 12/12 项回归测试结果（覆盖无卡自启、安全旁路、SD 覆盖与 Fail-Closed 异常拦截） |
 
-## Download
+---
 
-See [Releases](https://github.com/xtd1145/Huginn-Nocturnus/releases) for the packaged zip archive.
+## 免责声明
+
+本固件为实验性定制固件，刷机与使用风险自负。刷机前请务必自行保留尼康官方原厂 C 1.70 固件作为回退备份，切勿在刷机过程中断电或拔卡。
